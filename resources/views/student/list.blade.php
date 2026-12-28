@@ -1,23 +1,51 @@
 @extends('layouts.app')
 @section('title', 'Students')
 @section('content')
-    <h1>Students</h1>
-    <a href="{{ route('students.create') }}">Create Student</a>
-    <div>
-        <label for="student-search">Search Students</label>
-        <input type="search" id="student-search" placeholder="Search students...">
+    <div class="mb-6 flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
+        <div>
+            <h1 class="text-2xl font-bold text-gray-900 sm:text-3xl">Students</h1>
+            <p class="mt-1 text-sm text-gray-600">Search, browse, and manage student records.</p>
+        </div>
+        <a href="{{ route('students.create') }}" class="inline-flex cursor-pointer justify-center rounded-md bg-blue-600 px-4 py-2 text-sm font-medium text-white hover:bg-blue-700">
+            Add Student
+        </a>
     </div>
-    <table border="1" cellpadding="10">
-        <tr><th>ID</th><th>Name</th><th>Email</th><th>Phone</th><th>Actions</th></tr>
-        <tbody id="student-table-body">
-            <tr><td colspan="5">Loading students...</td></tr>
-        </tbody>
-    </table>
+    <div class="mb-6">
+        <label for="student-search" class="mb-1 block text-sm font-medium text-gray-700">Search Students</label>
+        <input
+            type="search"
+            id="student-search"
+            placeholder="Search students..."
+            class="block w-full rounded-md border border-gray-300 bg-white px-3 py-2 text-gray-900 shadow-sm focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20"
+        >
+    </div>
+    <div class="overflow-hidden rounded-lg border border-gray-200 bg-white shadow-sm">
+        <div class="overflow-x-auto">
+            <table class="w-full min-w-[600px] text-left text-sm">
+                <thead class="bg-gray-100 text-xs uppercase tracking-wide text-gray-600">
+                    <tr>
+                        <th class="px-4 py-3 font-semibold">ID</th>
+                        <th class="px-4 py-3 font-semibold">Name</th>
+                        <th class="px-4 py-3 font-semibold">Email</th>
+                        <th class="px-4 py-3 font-semibold">Phone</th>
+                        <th class="px-4 py-3 font-semibold">Actions</th>
+                    </tr>
+                </thead>
+                <tbody id="student-table-body" class="divide-y divide-gray-200">
+                    <tr><td colspan="5" class="px-4 py-8 text-center text-gray-500">Loading students...</td></tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
 
-    <div id="student-pagination">
-        <button type="button" id="student-previous" disabled>Previous</button>
-        <span id="student-page">Page 1</span>
-        <button type="button" id="student-next" disabled>Next</button>
+    <div id="student-pagination" class="mt-5 flex flex-wrap items-center gap-3">
+        <button type="button" id="student-previous" disabled class="cursor-pointer rounded-md border border-gray-300 bg-white px-4 py-2 text-sm font-medium text-gray-700 hover:bg-gray-50 disabled:cursor-not-allowed disabled:opacity-50">
+            Previous
+        </button>
+        <span id="student-page" class="text-sm font-medium text-gray-700">Page 1</span>
+        <button type="button" id="student-next" disabled class="cursor-pointer rounded-md border border-gray-300 bg-white px-4 py-2 text-sm font-medium text-gray-700 hover:bg-gray-50 disabled:cursor-not-allowed disabled:opacity-50">
+            Next
+        </button>
     </div>
 
     <script>
@@ -31,22 +59,27 @@
 
         function createStudentRow(student) {
             const row = document.createElement('tr');
+            row.className = 'hover:bg-gray-50';
             [student.id, student.name, student.email, student.phone].forEach((value) => {
                 const cell = document.createElement('td');
+                cell.className = 'whitespace-nowrap px-4 py-3 text-gray-700';
                 cell.textContent = value;
                 row.appendChild(cell);
             });
 
             const actions = document.createElement('td');
+            actions.className = 'whitespace-nowrap px-4 py-3';
             const viewLink = document.createElement('a');
             viewLink.href = `/students/${student.id}`;
             viewLink.textContent = 'View';
+            viewLink.className = 'font-medium text-blue-600 hover:text-blue-700';
             actions.appendChild(viewLink);
             actions.appendChild(document.createTextNode(' '));
 
             const editLink = document.createElement('a');
             editLink.href = `/students/${student.id}/edit`;
             editLink.textContent = 'Edit';
+            editLink.className = 'ml-3 font-medium text-blue-600 hover:text-blue-700';
             actions.appendChild(editLink);
             row.appendChild(actions);
 
@@ -58,6 +91,7 @@
                 const row = document.createElement('tr');
                 const cell = document.createElement('td');
                 cell.colSpan = 5;
+                cell.className = 'px-4 py-8 text-center text-gray-500';
                 cell.textContent = 'No students found.';
                 row.appendChild(cell);
                 return row;
@@ -70,6 +104,7 @@
             const row = document.createElement('tr');
             const cell = document.createElement('td');
             cell.colSpan = 5;
+            cell.className = 'px-4 py-8 text-center text-gray-500';
             cell.textContent = message;
             row.appendChild(cell);
             studentTableBody.replaceChildren(row);
