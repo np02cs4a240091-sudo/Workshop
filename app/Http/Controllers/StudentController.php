@@ -5,12 +5,38 @@ namespace App\Http\Controllers;
 use App\Http\Requests\StoreStudentRequest;
 use App\Http\Requests\UpdateStudentRequest;
 use App\Models\Student;
+use Illuminate\Http\Request;
 
 class StudentController extends Controller
 {
     public function index()
     {
-        return view('student.list', ['students' => Student::all()]);
+        return view('student.list');
+    }
+
+    public function data(Request $request)
+    {
+        $search = trim((string) $request->query('search', ''));
+        $page = max(1, (int) $request->query('page', 1));
+        $perPage = 10;
+
+        $query = Student::query()->latest();
+
+        if ($search !== '') {
+            $query->where('name', 'like', "%{$search}%");
+        }
+
+        $total = (clone $query)->count();
+        $students = $query
+            ->skip(($page - 1) * $perPage)
+            ->take($perPage)
+            ->get();
+
+        return response()->json([
+            'students' => $students,
+            'current_page' => $page,
+            'last_page' => max(1, (int) ceil($total / $perPage)),
+        ]);
     }
 
     public function create()
@@ -21,6 +47,7 @@ class StudentController extends Controller
     public function store(StoreStudentRequest $request)
     {
         Student::create($request->validated());
+
         return redirect()->route('students.index')->with('success', 'Student created successfully!');
     }
 
@@ -37,12 +64,14 @@ class StudentController extends Controller
     public function update(UpdateStudentRequest $request, Student $student)
     {
         $student->update($request->validated());
+
         return redirect()->route('students.show', $student)->with('success', 'Student updated successfully!');
     }
 
     public function destroy(Student $student)
     {
         $student->delete();
+
         return redirect()->route('students.index')->with('success', 'Student deleted successfully!');
     }
 }
